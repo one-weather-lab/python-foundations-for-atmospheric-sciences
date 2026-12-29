@@ -4,7 +4,7 @@ Purpose: Maps, satellite images and precipitation plots of the gridded and satel
     notebooks.
 Author(s): Christos Giannaros, One Weather Lab, UoI <chris.giannaros@uoi.gr>
 Last updated: 2026-12-29
-Version: 0.3.0
+Version: 0.3.1
 License: MIT
 """
 
@@ -13,11 +13,14 @@ License: MIT
 # -----------------------------------------------------------------------------
 from __future__ import annotations
 
+import warnings
+
 import cartopy.crs as ccrs
 import cartopy.feature as cfeature
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import xarray as xr
+from cartopy.io import DownloadWarning
 from cartopy.mpl.geoaxes import GeoAxes
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
@@ -42,6 +45,9 @@ PLACE_STYLE = {
     "linestyle": "none",
     "label": "Ioannina",
 }
+
+# The first download of coastlines and borders is expected and needs no notice in the notebooks
+warnings.filterwarnings("ignore", category=DownloadWarning)
 
 # -----------------------------------------------------------------------------
 # Functions
