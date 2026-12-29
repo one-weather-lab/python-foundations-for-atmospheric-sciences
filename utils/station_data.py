@@ -3,27 +3,8 @@ Script Name: station_data.py
 Purpose: Read IEM routine METAR for LGIO, six fields, live or from the stored copy.
 Author(s): Christos Giannaros, One Weather Lab, UoI <chris.giannaros@uoi.gr>
 Last updated: 2026-12-29
-Version: 0.4.0
+Version: 0.4.1
 License: MIT
-
-DataFrame column schema returned by `read_station_metar`:
-
-| Column | Units | Description |
-|---|---|---|
-| station | - | ICAO identifier of the station, LGIO |
-| valid | UTC | time of the METAR report, timezone-naive UTC timestamp |
-| temperature_celsius | degC | air temperature, converted from IEM's `tmpf` in degF |
-| dew_point_celsius | degC | dew point, converted from IEM's `dwpf` in degF |
-| relative_humidity_percent | % | relative humidity (`relh`), computed by IEM |
-| wind_direction_degrees | degree | wind direction (`drct`), NaN if variable, 0 if calm |
-| wind_speed_knots | kt | wind speed (`sknt`), 0 for calm |
-| altimeter_inhg | inHg | altimeter setting (`alti`) |
-
-IEM computes `relh` from temperature and dew point, since METARs carry no humidity group.
-Quality control drops reports by temperature only, so a report with a missing wind direction is
-kept. The other fields are checked and logged, never dropped: dew point above temperature,
-relative humidity outside 0 to 100 %, wind direction outside 0 to 360 degrees and negative wind
-speed.
 """
 
 # -----------------------------------------------------------------------------
@@ -47,7 +28,7 @@ from .fallback import _check_window_covered, _read_with_fallback
 # -----------------------------------------------------------------------------
 # [IEM request]
 IEM_ASOS_URL = "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py"
-IEM_TIMEOUT_S = 60  # seconds before the live request is abandoned
+IEM_TIMEOUT_S = 20  # seconds before the live request is abandoned
 IEM_ROUTINE_REPORT_TYPE = 3  # IEM report_type for routine METAR, specials excluded
 IEM_FIELDS = ("tmpf", "dwpf", "relh", "drct", "sknt", "alti")  # order of the answer's columns
 IEM_HEADER = "station,valid," + ",".join(IEM_FIELDS)  # first line of a valid IEM answer
@@ -167,7 +148,7 @@ def _parse_iem_csv(text: str) -> pd.DataFrame:
     Returns
     -------
     pandas.DataFrame
-        The column schema of this module's docstring; missing values are NaN.
+        Reports with the columns listed in `read_station_metar`; missing values are NaN.
     """
     raw = pd.read_csv(io.StringIO(text), comment="#", na_values=["M"])
     return pd.DataFrame(
@@ -289,6 +270,11 @@ def read_station_metar(
     """
     Read IEM routine METAR for LGIO, live or from the stored copy.
 
+    Quality control drops reports by temperature only, so a report with a missing wind
+    direction is kept. The other fields are checked and logged, never dropped: dew point above
+    temperature, relative humidity outside 0 to 100 %, wind direction outside 0 to 360 degrees
+    and negative wind speed.
+
     Parameters
     ----------
     start : str
@@ -303,8 +289,20 @@ def read_station_metar(
     Returns
     -------
     pandas.DataFrame
-        One row per routine report that passes QC, in the column schema of this module's
-        docstring; ``attrs`` carries `source` and `attribution`.
+        One row per routine report that passes QC; ``attrs`` carries `source` and
+        `attribution`. IEM computes the relative humidity from temperature and dew point,
+        since METARs carry no humidity group.
+
+        | Column | Units | Description |
+        |---|---|---|
+        | station | - | ICAO identifier of the station, LGIO |
+        | valid | UTC | time of the METAR report, timezone-naive UTC timestamp |
+        | temperature_celsius | degC | air temperature, converted from `tmpf` in degF |
+        | dew_point_celsius | degC | dew point, converted from `dwpf` in degF |
+        | relative_humidity_percent | % | relative humidity (`relh`) |
+        | wind_direction_degrees | degree | wind direction (`drct`), NaN if variable, 0 if calm |
+        | wind_speed_knots | kt | wind speed (`sknt`), 0 for calm |
+        | altimeter_inhg | inHg | altimeter setting (`alti`) |
     """
     reports = _read_with_fallback(
         source_name=f"IEM routine METAR for {LGIO_STATION_ID}",

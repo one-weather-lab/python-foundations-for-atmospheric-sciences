@@ -4,17 +4,8 @@ Purpose: Read GFS analysis 2 m temperature at the Ioannina cell and over the Gre
     from the stored copy.
 Author(s): Christos Giannaros, One Weather Lab, UoI <chris.giannaros@uoi.gr>
 Last updated: 2026-12-29
-Version: 0.2.1
+Version: 0.2.2
 License: MIT
-
-Both readers return model analysis, not station observations. `read_gfs_analysis_field`
-returns an xarray.Dataset with one variable:
-
-    temperature_2m  (time, latitude, longitude)  float32  degC
-        2 m temperature of the GFS analysis, hourly UTC, latitude from north to south,
-        longitude from west to east, NaN where quality control masked a value.
-
-The Dataset's `attrs` carry `source` ("live read" or "stored copy") and `attribution`.
 """
 
 # -----------------------------------------------------------------------------
@@ -280,7 +271,7 @@ def read_gfs_analysis_field(
     -------
     xarray.Dataset
         Variable `temperature_2m`, degC, dimensions `time` (hourly, UTC), `latitude` (north to
-        south) and `longitude` (west to east); the variable's ``attrs`` carry `units` and
+        south) and `longitude` (west to east), NaN where quality control masked a value; the variable's ``attrs`` carry `units` and
         `long_name`, and the Dataset's ``attrs`` carry `source` and `attribution`.
     """
     temperature = _read_with_fallback(

@@ -1,18 +1,13 @@
-# Failures guarded:
-# 1. A drawing function does not return its figure and axes, which the notebooks use to add to
-#    or save a plot.
-# 2. The colour limits passed to draw_map do not reach the drawn mesh, so two maps meant to
-#    share a colour scale do not.
-# 3. draw_map or draw_scan shows the extent of the data or of the whole globe instead of the
-#    requested region.
-# 4. draw_scene puts the image edges on the pixel centres, which shifts and shrinks the image by
-#    half a pixel on every side.
-# 5. draw_scene draws a colour bar when no label is given, or none when one is.
-# 6. The legend of draw_depth_and_temperature does not name both series.
-#
-# All fields are small made-up arrays. No test renders a map, because drawing coastlines and
-# borders downloads them.
+"""
+Script Name: test_visualization.py
+Purpose: Verify the figures returned by the drawing functions of the notebooks.
+Author(s): Christos Giannaros, One Weather Lab, UoI <chris.giannaros@uoi.gr>
+Last updated: 2026-12-29
+Version: 0.3.0
+License: MIT
+"""
 
+# --- Imports ---
 import cartopy.crs as ccrs
 import matplotlib
 import matplotlib.pyplot as plt
@@ -26,14 +21,32 @@ from matplotlib.collections import QuadMesh
 from matplotlib.figure import Figure
 from utils.configuration import GREECE_EXTENT
 from utils.visualization import (
-    draw_depth_and_temperature,
     draw_map,
-    draw_rain_panels,
+    draw_precipitation_and_temperature,
+    draw_precipitation_panels,
     draw_scan,
     draw_scene,
 )
 
+# --- Configuration ---
 matplotlib.use("Agg")  # no window is opened
+
+# --- Functions ---
+# [Failure cases]
+# Failures guarded:
+# 1. A drawing function does not return its figure and axes, which the notebooks use to add to
+#    or save a plot.
+# 2. The colour limits passed to draw_map do not reach the drawn mesh, so two maps meant to
+#    share a colour scale do not.
+# 3. draw_map or draw_scan shows the extent of the data or of the whole globe instead of the
+#    requested region.
+# 4. draw_scene puts the image edges on the pixel centres, which shifts and shrinks the image by
+#    half a pixel on every side.
+# 5. draw_scene draws a colour bar when no label is given, or none when one is.
+# 6. The legend of draw_precipitation_and_temperature does not name both series.
+#
+# All fields are small made-up arrays. No test renders a map, because drawing coastlines and
+# borders downloads them.
 
 
 @pytest.fixture(autouse=True)
@@ -73,7 +86,7 @@ def small_image():
 
 
 @pytest.fixture
-def rain_times():
+def event_times():
     return pd.date_range("2026-02-15", periods=4, freq="30min")
 
 
@@ -127,31 +140,34 @@ def test_draw_scene_draws_a_colour_bar_only_with_a_label(small_image):
     assert len(labelled.axes) == 2
 
 
-def test_draw_rain_panels_returns_figure_and_two_plots(rain_times):
-    box_depth = xr.DataArray([0.0, 1.0, 2.5, 0.5], dims="time", coords={"time": rain_times})
-    cell_depth = xr.DataArray(
+def test_draw_precipitation_panels_returns_figure_and_two_plots(event_times):
+    half_hourly = xr.DataArray([0.0, 1.0, 2.5, 0.5], dims="time", coords={"time": event_times})
+    accumulated = xr.DataArray(
         np.array([[50.0, 60.0], [70.0, 80.0]]),
         dims=("latitude", "longitude"),
         coords={"latitude": [39.75, 39.65], "longitude": [20.75, 20.85]},
     )
-    figure, (series_axes, cell_axes) = draw_rain_panels(
-        box_depth=box_depth, cell_depth=cell_depth
+    figure, (series_axes, map_axes) = draw_precipitation_panels(
+        half_hourly=half_hourly, accumulated=accumulated, title="Precipitation"
     )
     assert isinstance(figure, Figure)
     assert isinstance(series_axes, Axes)
-    assert isinstance(cell_axes, Axes)
+    assert isinstance(map_axes, Axes)
 
 
-def test_draw_depth_and_temperature_legend_names_both_series(rain_times):
-    hourly_depth = xr.DataArray([0.0, 1.0, 2.5, 0.5], dims="time", coords={"time": rain_times})
+def test_draw_precipitation_and_temperature_legend_names_both_series(event_times):
+    hourly_precipitation = xr.DataArray([0.0, 1.0, 2.5, 0.5], dims="time", coords={"time": event_times})
     brightness = xr.DataArray(
-        [260.0, 240.0, 220.0, 250.0], dims="time", coords={"time": rain_times}
+        [260.0, 240.0, 220.0, 250.0], dims="time", coords={"time": event_times}
     )
-    figure, (depth_axes, temperature_axes) = draw_depth_and_temperature(
-        hourly_depth=hourly_depth, brightness=brightness
+    figure, (precipitation_axes, temperature_axes) = draw_precipitation_and_temperature(
+        hourly_precipitation=hourly_precipitation, brightness=brightness, title="Both series"
     )
     assert isinstance(figure, Figure)
-    assert isinstance(depth_axes, Axes)
+    assert isinstance(precipitation_axes, Axes)
     assert isinstance(temperature_axes, Axes)
-    names = [text.get_text() for text in depth_axes.get_legend().get_texts()]
-    assert names == ["Box-mean depth (mm per hour)", "Box-mean brightness temperature (K)"]
+    names = [text.get_text() for text in precipitation_axes.get_legend().get_texts()]
+    assert names == [
+        "Hourly precipitation, IMERG Late Run",
+        "Brightness temperature at 10.5 µm, FCI",
+    ]

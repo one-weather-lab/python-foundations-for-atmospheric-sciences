@@ -1,9 +1,58 @@
+"""
+Script Name: test_satellite_data.py
+Purpose: Verify the readers of the IMERG, FCI and Sentinel-2 data, the unit conversion and the
+    NDVI against independent values.
+Author(s): Christos Giannaros, One Weather Lab, UoI <chris.giannaros@uoi.gr>
+Last updated: 2026-12-29
+Version: 0.3.0
+License: MIT
+"""
+
+# --- Imports ---
+import logging
+import shutil
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+import xarray as xr
+from utils.configuration import (
+    FCI_ATTRIBUTION,
+    IMERG_ATTRIBUTION,
+    IOANNINA_LAT,
+    IOANNINA_LON,
+    PRECIPITATION_EVENT_END,
+    PRECIPITATION_EVENT_START,
+    SENTINEL2_ATTRIBUTION,
+    SENTINEL2_BASIN_WINDOW,
+    SENTINEL2_CITY_CENTRE_BOX,
+    SENTINEL2_REFLECTANCE_SCALE,
+)
+from utils.satellite_data import (
+    IMERG_SUBSET_FILE,
+    SENTINEL2_SUBSET_FILE,
+    half_hour_rate_to_mm,
+    ndvi,
+    read_fci_subset,
+    read_imerg_box,
+    read_sentinel2_window,
+)
+
+# --- Configuration ---
+FIXTURES_DIR = Path(__file__).parent / "fixtures"
+DATA_DIR = Path(__file__).parents[1] / "data"  # the shipped stored copies, read by one test only
+SENTINEL2_CROP_FILE = "sentinel2_city_centre_2026_07_31.nc"  # city-centre box, red and nir
+SENTINEL2_SCENE_ID = "S2C_34SDJ_20260731_0_L2A"  # the one scene the stored copies hold
+
+# --- Functions ---
+# [Failure cases]
 # Failures guarded:
-# 1. The stored copy of the February 2026 IMERG rates does not hold the rain that an
+# 1. The stored copy of the February 2026 IMERG rates does not hold the precipitation that an
 #    independent reading of the dynamical.org archive on 2026-10-20 measured over the box
 #    39.5-39.8 N, 20.7-21.0 E: box mean 109 mm over the three days ending 2026-02-17 and 65 mm
 #    on 2026-02-15.
-# 2. The half-hour rate is turned into depth with the wrong factor: kg m-2 s-1 times 1800 s
+# 2. The half-hour rate is converted to precipitation with the wrong factor: kg m-2 s-1 times 1800 s
 #    (the conversion's one home).
 # 3. The quality-index variable is read as precipitation, or the box holds the wrong cells.
 # 4. Negative precipitation survives QC.
@@ -29,51 +78,17 @@
 # Box means and sums are computed here only to prove the fixture holds the measured data.
 # The notebooks compute their own.
 
-import shutil
-from pathlib import Path
-
-import numpy as np
-import pandas as pd
-import pytest
-import xarray as xr
-from utils.configuration import (
-    FCI_ATTRIBUTION,
-    IMERG_ATTRIBUTION,
-    IOANNINA_LAT,
-    IOANNINA_LON,
-    RAIN_EVENT_END,
-    RAIN_EVENT_START,
-    SENTINEL2_ATTRIBUTION,
-    SENTINEL2_BASIN_WINDOW,
-    SENTINEL2_CITY_CENTRE_BOX,
-    SENTINEL2_REFLECTANCE_SCALE,
-)
-from utils.satellite_data import (
-    IMERG_SUBSET_FILE,
-    SENTINEL2_SUBSET_FILE,
-    half_hour_rate_to_mm,
-    ndvi,
-    read_fci_subset,
-    read_imerg_box,
-    read_sentinel2_window,
-)
-
-FIXTURES_DIR = Path(__file__).parent / "fixtures"
-DATA_DIR = Path(__file__).parents[1] / "data"  # the shipped stored copies, read by one test only
-SENTINEL2_CROP_FILE = "sentinel2_city_centre_2026_07_31.nc"  # city-centre box, red and nir
-SENTINEL2_SCENE_ID = "S2C_34SDJ_20260731_0_L2A"  # the one scene the stored copies hold
-
 
 @pytest.fixture(scope="module")
-def rain_event():
+def precipitation_event():
     return read_imerg_box(
-        start=RAIN_EVENT_START, end=RAIN_EVENT_END, data_dir=FIXTURES_DIR, live=False
+        start=PRECIPITATION_EVENT_START, end=PRECIPITATION_EVENT_END, data_dir=FIXTURES_DIR, live=False
     )
 
 
 @pytest.fixture(scope="module")
-def box_mean_mm(rain_event):
-    return half_hour_rate_to_mm(rain_event).mean(["latitude", "longitude"])
+def box_mean_mm(precipitation_event):
+    return half_hour_rate_to_mm(precipitation_event).mean(["latitude", "longitude"])
 
 
 @pytest.fixture(scope="module")
@@ -81,12 +96,12 @@ def fci_event():
     return read_fci_subset(data_dir=FIXTURES_DIR)
 
 
-def test_box_holds_three_by_three_cells(rain_event):
+def test_box_holds_three_by_three_cells(precipitation_event):
     # The box of the independent reading is 3 x 3 cells of 0.1 degree. Three days hold 144
     # half hours.
-    assert dict(rain_event.sizes) == {"time": 144, "latitude": 3, "longitude": 3}
-    assert rain_event["latitude"].to_numpy() == pytest.approx([39.75, 39.65, 39.55])
-    assert rain_event["longitude"].to_numpy() == pytest.approx([20.75, 20.85, 20.95])
+    assert dict(precipitation_event.sizes) == {"time": 144, "latitude": 3, "longitude": 3}
+    assert precipitation_event["latitude"].to_numpy() == pytest.approx([39.75, 39.65, 39.55])
+    assert precipitation_event["longitude"].to_numpy() == pytest.approx([20.75, 20.85, 20.95])
 
 
 def test_three_day_total_matches_independent_reading(box_mean_mm):
@@ -103,14 +118,14 @@ def test_wettest_day_matches_independent_reading(box_mean_mm):
 
 def test_half_hour_rate_to_mm_uses_1800_s():
     # 1 kg m-2 s-1 equals 1 mm/s, so a half hour at 0.001 mm/s leaves 1.8 mm.
-    depth = half_hour_rate_to_mm(xr.DataArray([0.0, 0.001]))
-    assert depth.to_numpy() == pytest.approx([0.0, 1.8])
-    assert depth.attrs["units"] == "mm"
+    precipitation = half_hour_rate_to_mm(xr.DataArray([0.0, 0.001]))
+    assert precipitation.to_numpy() == pytest.approx([0.0, 1.8])
+    assert precipitation.attrs["units"] == "mm"
 
 
-def test_no_negative_precipitation(rain_event):
-    assert int((rain_event < 0).sum()) == 0
-    assert int(rain_event.isnull().sum()) == 0
+def test_no_negative_precipitation(precipitation_event):
+    assert int((precipitation_event < 0).sum()) == 0
+    assert int(precipitation_event.isnull().sum()) == 0
 
 
 def test_qc_masks_negative_rate(tmp_path):
@@ -127,12 +142,13 @@ def test_qc_masks_negative_rate(tmp_path):
     assert values[1] == pytest.approx(0.001)
 
 
-def test_fallback_names_source_attribution_and_licence(rain_event, caplog):
-    read_imerg_box(start=RAIN_EVENT_START, end=RAIN_EVENT_END, data_dir=FIXTURES_DIR, live=False)
+def test_fallback_names_source_attribution_and_licence(precipitation_event, caplog):
+    caplog.set_level(logging.INFO)
+    read_imerg_box(start=PRECIPITATION_EVENT_START, end=PRECIPITATION_EVENT_END, data_dir=FIXTURES_DIR, live=False)
     assert "Source: stored copy" in caplog.text
-    assert rain_event.attrs["source"] == "stored copy"
-    assert rain_event.attrs["attribution"] == IMERG_ATTRIBUTION
-    assert rain_event.attrs["licence"] == "CC-BY-4.0"
+    assert precipitation_event.attrs["source"] == "stored copy"
+    assert precipitation_event.attrs["attribution"] == IMERG_ATTRIBUTION
+    assert precipitation_event.attrs["licence"] == "CC-BY-4.0"
 
 
 # [FCI Level 1c tests]
@@ -318,6 +334,7 @@ def test_subset_read_cuts_a_box_inside_its_window(city_crop, subset_dir):
 
 
 def test_subset_read_names_source_and_attribution(subset_dir, caplog):
+    caplog.set_level(logging.INFO)
     # The fallback says so, and the result carries the attribution.
     scene = read_sentinel2_window(
         item_id=SENTINEL2_SCENE_ID,

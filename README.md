@@ -1,79 +1,68 @@
 # Python Foundations for Atmospheric Sciences
 
-Six notebooks lead from the first lines of Python to weather station, model and satellite data. All examples use real data, mostly from Ioannina, Greece. The notebooks form the Python part of the course M228 of the Postgraduate Studies Program ["Atmospheric Sciences and Environment"](https://atmos-physics-uoi.gr/en/home/) at the Department of Physics, University of Ioannina. No previous experience with Python is needed.
+The notebooks in this repository accompany the course "Computational Tools for Data Processing" (M228) of the Postgraduate Studies Program ["Atmospheric Sciences and Environment"](https://atmos-physics-uoi.gr/en/home/) at the Department of Physics, University of Ioannina, Greece.
 
 ## Notebooks
 
 | # | Title | Core topics |
 |---|---|---|
-| 01 | 01_python_foundations_i | Values and names, text, lists and dictionaries, conditions and loops, applied to airport weather reports |
-| 02 | 02_python_foundations_ii | Functions, modules, files and errors, applied to airport reports |
-| 03 | 03_arrays_and_plotting | Arrays with NumPy and figures with matplotlib, applied to one month of hourly reports |
-| 04 | 04_station_data | Tables with pandas, with time series, groups and missing values |
-| 05 | 05_gridded_data | Gridded model data with xarray and maps with cartopy, applied to the heat of summer 2021 in Greece |
-| 06 | 06_satellite_data | Satellite rainfall, cloud-top temperature and vegetation, applied to Epirus and the Ioannina basin |
+| 01 | 01_python_foundations_i | **Core Python programming** through the decoding, quality control and classification of aviation weather reports, including data types, collections, conditional statements and loops |
+| 02 | 02_python_foundations_ii | **Functions, modules and file processing** for reusable calculations of humidity and wind, including error handling and the quality control of station observations |
+| 03 | 03_arrays_and_plotting | **Numerical arrays and scientific plotting** with NumPy and Matplotlib, applied to one month of hourly air temperature for daily statistics, the mean diurnal cycle and temperature anomalies |
+| 04 | 04_station_data | **Time-series analysis of station observations** with pandas, including data selection, missing values, temporal aggregation and wind direction frequency |
+| 05 | 05_gridded_data | **Gridded model analysis and mapping** with xarray and cartopy, applied to GFS 2 m temperature over Greece in summer 2021 for daily extremes, area-weighted means and hot-day frequency |
+| 06 | 06_satellite_data | **Satellite data processing** for precipitation (IMERG), cloud-top brightness temperature (Meteosat Third Generation FCI) and vegetation (Sentinel-2 NDVI) over Epirus |
 
-The notebooks build on one another and are meant to be read in this order. Each one holds worked examples, short tasks with an empty cell for the answer, and a longer closing task.
+The notebooks are designed for sequential use, and no prior programming experience is required.
 
 ## Running the Notebooks
 
+Two execution paths are available.
+
 ### Option A: Binder (no installation)
 
-[![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/one-weather-lab/python-foundations-for-atmospheric-sciences/main?urlpath=lab/tree/notebooks)
+**Run the notebooks via Binder:**
 
-Binder opens the notebooks in the web browser. The first start can take several minutes. A session closes after about 10 minutes without activity, and everything written in it is then lost. To keep completed tasks, download the notebook before closing the page (right-click on its name in the file list, then **Download**).
+[![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/one-weather-lab/python-foundations-for-atmospheric-sciences/HEAD)
 
-### Option B: Own computer (Windows, macOS and Linux)
+Open a notebook from `notebooks/` and run its cells sequentially.
+The environment builds automatically, and no local setup is required.
 
-1. Install [Miniforge](https://conda-forge.org/download/), which provides Python and the `conda` command, and [Git](https://git-scm.com/downloads).
-2. Open a terminal. On Windows, this is the *Miniforge Prompt* in the Start menu.
-3. Copy the course to the computer:
+### Option B: Local machine
 
-   ```bash
-   git clone https://github.com/one-weather-lab/python-foundations-for-atmospheric-sciences.git
-   cd python-foundations-for-atmospheric-sciences
-   ```
+Clone the repository:
 
-   Without Git, choose **Code** and then **Download ZIP** on the GitHub page, and extract the file.
-4. Install the libraries of the course. This step is needed only once:
+```bash
+git clone https://github.com/one-weather-lab/python-foundations-for-atmospheric-sciences.git
+cd python-foundations-for-atmospheric-sciences
+```
 
-   ```bash
-   conda env create -f environment.yml
-   ```
+Create and activate the conda environment:
 
-5. Start JupyterLab. These two commands are needed every time:
+```bash
+conda env create -f environment.yml
+conda activate python-foundations-for-atmospheric-sciences
+```
 
-   ```bash
-   conda activate python-foundations-for-atmospheric-sciences
-   jupyter lab notebooks/
-   ```
+Launch Jupyter Lab:
 
-With an existing Python 3.12 or newer, `pip install -r requirements.txt` in a virtual environment replaces step 4.
+```bash
+jupyter lab notebooks/
+```
 
-## Data
+If you prefer pip over conda, use `pip install -r requirements.txt`.
 
-The notebooks read most of their data over the internet. When a source does not answer, they use the copy stored in `data/` and print which of the two was used. On Binder, some sources can be out of reach, so the stored copies are used more often there. To use only the stored copies, set `OWL_LIVE_READ` to `false` before starting JupyterLab (`set OWL_LIVE_READ=false` on Windows, `export OWL_LIVE_READ=false` on macOS and Linux). The coastlines and borders of the maps are downloaded from Natural Earth the first time a map is drawn.
+## Data Credits
 
-| Data | Period and area | Credit |
-|---|---|---|
-| Airport weather reports (METAR) of Ioannina (LGIO) | July 2026, and 25 and 30 August 2026 | Iowa Environmental Mesonet of Iowa State University, https://mesonet.agron.iastate.edu/ (public domain) |
-| Air temperature at 2 m, Global Forecast System (GFS) analysis | June to August 2021, Greece | NOAA NWS NCEP GFS data processed by dynamical.org from NOAA Open Data Dissemination archives, https://dynamical.org/catalog/noaa-gfs-analysis/ (CC BY 4.0) |
-| Satellite rainfall, IMERG late | 15 to 17 February 2026, Ioannina | NASA GPM IMERG data processed by dynamical.org from NASA GES DISC and PPS archives, https://dynamical.org/catalog/nasa-imerg-analysis-late/ (CC BY 4.0) |
-| Cloud-top temperature, Meteosat Third Generation, hourly scans | 15 to 17 February 2026, Epirus | Contains modified EUMETSAT Meteosat data 2026 |
-| Sentinel-2 image in four colour bands | 31 July 2026, Ioannina basin | Contains modified Copernicus Sentinel data 2026 |
+The notebooks access station, GFS, IMERG and Sentinel-2 data online and use the copies in `data/` when a source is not accessible.
 
-## Contents
-
-| Folder or file | Content |
-|---|---|
-| `notebooks/` | The six notebooks |
-| `data/` | The stored copies of the data |
-| `utils/` | Python functions that the notebooks use to read data and draw maps |
-| `scripts/` | The program that prepared most of the stored copies |
-| `tests/` | Automatic checks of the functions and the stored data |
-| `ARCHITECTURE.md` | A description of the code, for anyone who wants to change it |
-| `environment.yml`, `requirements.txt` | The list of libraries, with their versions |
+- **Ioannina airport reports** (`data/iem_lgio_metar_*.csv`) contain routine METARs of LGIO for July 2026, and routine and special METARs for 25 and 30 August 2026, from the Iowa Environmental Mesonet of Iowa State University, https://mesonet.agron.iastate.edu/ (public domain).
+- **GFS analysis** (`data/gfs_analysis_t2m_*`) comprises hourly 2 m air temperature over Greece from June to August 2021. NOAA NWS NCEP GFS data processed by dynamical.org from NOAA Open Data Dissemination archives, https://dynamical.org/catalog/noaa-gfs-analysis/ (CC BY 4.0).
+- **IMERG precipitation** (`data/imerg_late_ioannina_box_2026_02_15_17.csv`) comprises half-hourly Late Run precipitation rates over Ioannina from 15 to 17 February 2026. NASA GPM IMERG data processed by dynamical.org from NASA GES DISC and PPS archives, https://dynamical.org/catalog/nasa-imerg-analysis-late/ (CC BY 4.0).
+- **Meteosat Third Generation FCI imagery** (`data/fci_epirus_2026_02_15_17.nc`) comprises hourly brightness temperature at 10.5 µm over Epirus from 15 to 17 February 2026. Contains modified EUMETSAT Meteosat data 2026, from the EUMETSAT Data Store (collection `EO:EUM:DAT:0662`), redistributed with attribution under the EUMETSAT Data Policy.
+- **Sentinel-2 surface reflectance** (`data/sentinel2_ioannina_basin_2026_07_31.nc`) comprises four spectral bands over the Ioannina basin on 31 July 2026. Contains modified Copernicus Sentinel data 2026, from Earth Search by Element 84, https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a, subject to the [Sentinel Data Legal Notice](https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice).
+- **Coastlines and borders** on the maps of Notebooks 05 and 06 are from Natural Earth, https://www.naturalearthdata.com/. They are downloaded at the first execution, which requires an internet connection.
 
 ## Licence
 
-The code is available under the MIT licence, and the text and figures of the notebooks under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The data keep the terms of their sources. The full statement is in `LICENSE`.
+Code is available under the MIT licence, and the text and figures of the notebooks under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Datasets remain subject to the terms of their providers. The full statement is provided in `LICENSE`.

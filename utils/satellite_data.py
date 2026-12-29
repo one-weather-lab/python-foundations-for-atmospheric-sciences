@@ -4,7 +4,7 @@ Purpose: Read IMERG late precipitation, MTG FCI scans over Epirus and Sentinel-2
     Ioannina basin, live or from stored copies.
 Author(s): Christos Giannaros, One Weather Lab, UoI <chris.giannaros@uoi.gr>
 Last updated: 2026-12-29
-Version: 0.3.1
+Version: 0.3.2
 License: MIT
 """
 
@@ -44,11 +44,6 @@ IMERG_DATASET_ID = "nasa-imerg-analysis-late"
 # Mean precipitation rate over the half hour, kg m-2 s-1 (equal to mm/s). The dataset's
 # other variable, precipitation_quality_index_surface, is a quality index, not precipitation.
 IMERG_VARIABLE = "precipitation_surface"
-
-# [MTG FCI dataset]
-FCI_DATASET_ID = "EO:EUM:DAT:0662"
-# Clean-window infrared channel used for cloud-top and surface temperature
-FCI_DEFAULT_CHANNEL = "ir_105"
 
 # [Sentinel-2 L2A on Earth Search]
 SENTINEL2_STAC_URL = "https://earth-search.aws.element84.com/v1"
@@ -406,13 +401,12 @@ def read_fci_subset(
     data_dir : pathlib.Path or str
         Folder holding the stored copy.
     channels : list of str, str, or None, optional
-        Channel or channels to load. If None, all available data channels
-        in the stored copy are returned (defaults to ir_105).
+        Channel or channels to load. If None, all channels in the stored copy are returned.
 
     Returns
     -------
     xarray.Dataset
-        Dataset holding the requested channel(s) as brightness temperature in Kelvin,
+        Dataset holding the requested channel(s) as brightness temperature in kelvin,
         with coordinates `time` (strictly on the hour, UTC), `y`, `x`, `latitude` (2D),
         and `longitude` (2D); `attrs` carries `source`, `attribution` and `licence`.
     """
@@ -503,8 +497,8 @@ def read_sentinel2_window(
     Read a window of a Sentinel-2 L2A scene, live or from the stored copy.
 
     Stored values are integers; dividing them by `SENTINEL2_REFLECTANCE_SCALE` gives the
-    surface reflectance, read with no offset (the scene's metadata also lists an offset of
-    -0.1, and no provider text states which reading holds for the scene). Zero marks no data.
+    surface reflectance. No further offset is subtracted, since the scene metadata mark it as
+    already applied (`earthsearch:boa_offset_applied`). Zero marks no data.
     The stored copy holds one scene and one window of the Ioannina basin, so any other scene
     needs the live read.
 
@@ -564,7 +558,7 @@ def read_sentinel2_window(
 
 def half_hour_rate_to_mm(rate: xr.DataArray) -> xr.DataArray:
     """
-    Convert a half-hour mean precipitation rate into the depth fallen in that half hour.
+    Convert a half-hourly mean precipitation rate to accumulated precipitation.
 
     $P_{mm} = R \\cdot \\Delta t$, with $R$ in kg m-2 s-1 (equal to mm/s) and
     $\\Delta t = 1800$ s.
@@ -577,15 +571,15 @@ def half_hour_rate_to_mm(rate: xr.DataArray) -> xr.DataArray:
     Returns
     -------
     xarray.DataArray
-        Precipitation over each half hour, mm.
+        Accumulated precipitation of each half hour, mm.
     """
-    depth = rate * HALF_HOUR_S
-    depth.attrs = {
+    precipitation = rate * HALF_HOUR_S
+    precipitation.attrs = {
         **rate.attrs,
         "units": "mm",
-        "long_name": "precipitation over the half hour",
+        "long_name": "half-hourly accumulated precipitation",
     }
-    return depth
+    return precipitation
 
 
 # [Vegetation index]
@@ -593,7 +587,7 @@ def half_hour_rate_to_mm(rate: xr.DataArray) -> xr.DataArray:
 
 def ndvi(red: xr.DataArray, nir: xr.DataArray) -> xr.DataArray:
     """
-    Compute the Normalized Difference Vegetation Index of a red and a near-infrared band.
+    Compute the Normalised Difference Vegetation Index of a red and a near-infrared band.
 
     $\\mathrm{NDVI} = (\\rho_{NIR} - \\rho_{red}) / (\\rho_{NIR} + \\rho_{red})$, which lies
     in [-1, 1] for non-negative inputs. Stored integers and reflectance give the same index.
@@ -618,5 +612,5 @@ def ndvi(red: xr.DataArray, nir: xr.DataArray) -> xr.DataArray:
     nir_float = nir.astype("float32")
     index = ((nir_float - red_float) / (nir_float + red_float)).where((red > 0) & (nir > 0))
     index.name = "ndvi"
-    index.attrs = {"units": "1", "long_name": "Normalized Difference Vegetation Index"}
+    index.attrs = {"units": "1", "long_name": "Normalised Difference Vegetation Index"}
     return index

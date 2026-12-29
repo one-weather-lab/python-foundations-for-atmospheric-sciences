@@ -4,7 +4,7 @@ Purpose: Named constants of the course: places, periods, boxes, attributions and
     setting.
 Author(s): Christos Giannaros, One Weather Lab, UoI <chris.giannaros@uoi.gr>
 Last updated: 2026-12-29
-Version: 0.5.0
+Version: 0.6.0
 License: MIT
 """
 
@@ -17,8 +17,8 @@ import os
 # Configuration
 # -----------------------------------------------------------------------------
 # [Data reading]
-# True reads each source from its archive and turns to the copy in data/ when that fails. Setting
-# the environment variable OWL_LIVE_READ to "false" makes every notebook use the copies in data/.
+# If True, each source is read from its online archive, with the stored copy in data/ as fallback.
+# The environment variable OWL_LIVE_READ=false restricts all notebooks to the stored copies.
 LIVE_READ = os.environ.get("OWL_LIVE_READ", "true").lower() != "false"
 
 # [Coordinates]
@@ -45,8 +45,8 @@ STATION_START = "2026-07-01"  # first day of the LGIO station month
 STATION_END = "2026-07-31"  # last day of the LGIO station month
 HEAT_EVENT_START = "2021-06-01"  # first day of the summer 2021 GFS analysis window
 HEAT_EVENT_END = "2021-08-31"  # last day of the summer 2021 GFS analysis window
-RAIN_EVENT_START = "2026-02-15"  # first day of the February 2026 rain event
-RAIN_EVENT_END = "2026-02-17"  # last day of the February 2026 rain event
+PRECIPITATION_EVENT_START = "2026-02-15"  # first day of the February 2026 precipitation event
+PRECIPITATION_EVENT_END = "2026-02-17"  # last day of the February 2026 precipitation event
 
 # [IMERG box]
 IMERG_BOX = (20.7, 21.0, 39.5, 39.8)  # box over which IMERG late is averaged

@@ -1,3 +1,43 @@
+"""
+Script Name: test_gridded_data.py
+Purpose: Verify the readers of the GFS analysis against an independent reading of the archive.
+Author(s): Christos Giannaros, One Weather Lab, UoI <chris.giannaros@uoi.gr>
+Last updated: 2026-12-29
+Version: 0.3.0
+License: MIT
+"""
+
+# --- Imports ---
+import logging
+from decimal import ROUND_HALF_UP, Decimal
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+import xarray as xr
+from utils.configuration import (
+    GFS_ATTRIBUTION,
+    GFS_CELL_LAT,
+    GFS_CELL_LON,
+    HEAT_EVENT_END,
+    HEAT_EVENT_START,
+    IOANNINA_LAT,
+    IOANNINA_LON,
+)
+from utils.gridded_data import (
+    GFS_FIELD_SUBSET_FILE,
+    GFS_SUBSET_FILE,
+    read_gfs_analysis_field,
+    read_gfs_analysis_point,
+)
+
+# --- Configuration ---
+FIXTURES_DIR = Path(__file__).parent / "fixtures"
+HOT_DAY_THRESHOLD_C = 35.0  # daily maximum that makes a hot day
+
+# --- Functions ---
+# [Failure cases]
 # Failures guarded:
 # 1. The stored copy of the June-August 2021 GFS analysis does not hold what an independent
 #    reading of the dynamical.org archive on 2026-10-20 found at 39.75 N 20.75 E: 27 days with
@@ -22,32 +62,6 @@
 # Daily maxima and runs are computed here only to prove the fixture holds the measured data.
 # The notebooks compute their own. The field's fixture is a 3 x 3 crop of the stored copy
 # that holds the 39.75 N 20.75 E cell, so the tests read one small file.
-
-from decimal import ROUND_HALF_UP, Decimal
-from pathlib import Path
-
-import numpy as np
-import pandas as pd
-import pytest
-import xarray as xr
-from utils.configuration import (
-    GFS_ATTRIBUTION,
-    GFS_CELL_LAT,
-    GFS_CELL_LON,
-    HEAT_EVENT_END,
-    HEAT_EVENT_START,
-    IOANNINA_LAT,
-    IOANNINA_LON,
-)
-from utils.gridded_data import (
-    GFS_FIELD_SUBSET_FILE,
-    GFS_SUBSET_FILE,
-    read_gfs_analysis_field,
-    read_gfs_analysis_point,
-)
-
-FIXTURES_DIR = Path(__file__).parent / "fixtures"
-HOT_DAY_THRESHOLD_C = 35.0  # daily maximum that makes a hot day
 
 
 def _longest_run(daily_max):
@@ -120,6 +134,7 @@ def test_qc_masks_impossible_temperature(tmp_path):
 
 
 def test_fallback_names_source_and_attribution(summer_2021, caplog):
+    caplog.set_level(logging.INFO)
     read_gfs_analysis_point(
         start=HEAT_EVENT_START, end=HEAT_EVENT_END, data_dir=FIXTURES_DIR, live=False
     )
@@ -225,6 +240,7 @@ def test_field_qc_masks_impossible_temperature(tmp_path):
 
 
 def test_field_fallback_names_source_and_attribution(caplog):
+    caplog.set_level(logging.INFO)
     field = read_gfs_analysis_field(
         start=HEAT_EVENT_START, end=HEAT_EVENT_END, data_dir=FIXTURES_DIR, live=False
     )

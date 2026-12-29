@@ -1,3 +1,28 @@
+"""
+Script Name: test_station_data.py
+Purpose: Verify the reader of the LGIO reports against an independent reading of the archive.
+Author(s): Christos Giannaros, One Weather Lab, UoI <chris.giannaros@uoi.gr>
+Last updated: 2026-12-29
+Version: 0.3.0
+License: MIT
+"""
+
+# --- Imports ---
+import logging
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+import pandas as pd
+import pytest
+from utils.configuration import STATION_END, STATION_START
+from utils.fallback import _read_with_fallback
+from utils.station_data import STATION_SUBSET_FILE, _build_iem_url, read_station_metar
+
+# --- Configuration ---
+FIXTURES_DIR = Path(__file__).parent / "fixtures"
+
+# --- Functions ---
+# [Failure cases]
 # Failures guarded:
 # 1. The stored copy of the July 2026 LGIO reports does not hold the routine METAR of an
 #    independent reading of the IEM archive on 2026-10-20: 737 rows, 10.0 to 38.0 degC, mean
@@ -17,18 +42,6 @@
 # 11. A dew point above the temperature, a humidity outside 0 to 100 %, a direction outside
 #     0 to 360 degrees or a negative speed passes without a log line, or its report is dropped
 #     (QC drops reports by temperature only).
-
-import logging
-from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
-
-import pandas as pd
-import pytest
-from utils.configuration import STATION_END, STATION_START
-from utils.fallback import _read_with_fallback
-from utils.station_data import STATION_SUBSET_FILE, _build_iem_url, read_station_metar
-
-FIXTURES_DIR = Path(__file__).parent / "fixtures"
 
 
 @pytest.fixture(scope="module")
@@ -81,6 +94,7 @@ def test_qc_drops_missing_and_impossible_temperatures(tmp_path):
 
 
 def test_fallback_names_its_source(july_reports, caplog):
+    caplog.set_level(logging.INFO)
     read_station_metar(start=STATION_START, end=STATION_END, data_dir=FIXTURES_DIR, live=False)
     assert "Source: stored copy" in caplog.text
     assert july_reports.attrs["source"] == "stored copy"
@@ -95,6 +109,7 @@ def test_window_outside_subset_is_refused():
 
 
 def test_empty_live_answer_falls_back(caplog):
+    caplog.set_level(logging.INFO)
     # A live source that answers with a header and no rows has failed, not succeeded.
     subset = pd.DataFrame({"temperature_celsius": [20.0]})
     data = _read_with_fallback(

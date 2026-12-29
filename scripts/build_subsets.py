@@ -5,7 +5,7 @@ Purpose: Fetch the stored copies of IEM, GFS analysis, IMERG late, MTG FCI and S
     once, with attribution.
 Author(s): Christos Giannaros, One Weather Lab, UoI <chris.giannaros@uoi.gr>
 Last updated: 2026-12-29
-Version: 0.4.1
+Version: 0.4.2
 License: MIT
 
 Each stored copy is written to `data/` and copied to `tests/fixtures/`, where the tests read it;
@@ -414,7 +414,7 @@ def _build_gfs_field_dataset(retrieved: str) -> xr.Dataset:
 
 def _build_imerg_text(retrieved: str) -> str:
     """
-    Fetch IMERG late over the IMERG box for the rain event, as CSV text.
+    Fetch IMERG late over the IMERG box for the precipitation event, as CSV text.
 
     Parameters
     ----------
@@ -430,8 +430,8 @@ def _build_imerg_text(retrieved: str) -> str:
         IMERG_ATTRIBUTION,
         IMERG_BOX,
         IMERG_LICENCE,
-        RAIN_EVENT_END,
-        RAIN_EVENT_START,
+        PRECIPITATION_EVENT_END,
+        PRECIPITATION_EVENT_START,
     )
     from utils.satellite_data import (
         IMERG_DATASET_ID,
@@ -439,7 +439,7 @@ def _build_imerg_text(retrieved: str) -> str:
         _read_imerg_box_live,
     )
 
-    rate = _read_imerg_box_live(start=RAIN_EVENT_START, end=RAIN_EVENT_END)
+    rate = _read_imerg_box_live(start=PRECIPITATION_EVENT_START, end=PRECIPITATION_EVENT_END)
     LOG.info("[OK] IMERG late: %s.", dict(rate.sizes))
     table = rate.to_dataframe(name=IMERG_VARIABLE).reset_index()[
         ["time", "latitude", "longitude", IMERG_VARIABLE]
@@ -481,7 +481,11 @@ def _build_fci_dataset(retrieved: str) -> xr.Dataset:
 
     truststore.inject_into_ssl()
     import eumdac
-    from utils.configuration import FCI_ATTRIBUTION, RAIN_EVENT_END, RAIN_EVENT_START
+    from utils.configuration import (
+        FCI_ATTRIBUTION,
+        PRECIPITATION_EVENT_END,
+        PRECIPITATION_EVENT_START,
+    )
 
     cred_path = Path.home() / ".eumdac" / "credentials"
     if not cred_path.is_file():
@@ -514,13 +518,13 @@ def _build_fci_dataset(retrieved: str) -> xr.Dataset:
 
     LOG.info(
         "[INFO] Searching EO:EUM:DAT:0662 for %s to %s...",
-        RAIN_EVENT_START,
-        RAIN_EVENT_END,
+        PRECIPITATION_EVENT_START,
+        PRECIPITATION_EVENT_END,
     )
     products = list(
         collection.search(
-            dtstart=f"{RAIN_EVENT_START}T00:00:00Z",
-            dtend=f"{RAIN_EVENT_END}T23:59:59Z",
+            dtstart=f"{PRECIPITATION_EVENT_START}T00:00:00Z",
+            dtend=f"{PRECIPITATION_EVENT_END}T23:59:59Z",
         )
     )
 
@@ -535,7 +539,7 @@ def _build_fci_dataset(retrieved: str) -> xr.Dataset:
     hourly_prods.sort()
     if len(hourly_prods) != 72:
         raise ValueError(
-            f"Expected 72 hourly scans for {RAIN_EVENT_START} to {RAIN_EVENT_END}, "
+            f"Expected 72 hourly scans for {PRECIPITATION_EVENT_START} to {PRECIPITATION_EVENT_END}, "
             f"found {len(hourly_prods)}."
         )
 

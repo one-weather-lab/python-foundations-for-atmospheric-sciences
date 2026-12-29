@@ -3,7 +3,7 @@ Script Name: __init__.py
 Purpose: Package entry point of the course's helper code; exposes the named constants.
 Author(s): Christos Giannaros, One Weather Lab, UoI <chris.giannaros@uoi.gr>
 Last updated: 2026-12-29
-Version: 0.4.1
+Version: 0.5.0
 License: MIT
 """
 
@@ -25,8 +25,8 @@ from .configuration import (
     LGIO_LON,
     LGIO_STATION_ID,
     LIVE_READ,
-    RAIN_EVENT_END,
-    RAIN_EVENT_START,
+    PRECIPITATION_EVENT_END,
+    PRECIPITATION_EVENT_START,
     SENTINEL2_ATTRIBUTION,
     SENTINEL2_BASIN_WINDOW,
     SENTINEL2_CITY_CENTRE_BOX,
@@ -54,8 +54,8 @@ __all__ = [
     "LGIO_LON",
     "LGIO_STATION_ID",
     "LIVE_READ",
-    "RAIN_EVENT_END",
-    "RAIN_EVENT_START",
+    "PRECIPITATION_EVENT_END",
+    "PRECIPITATION_EVENT_START",
     "SENTINEL2_ATTRIBUTION",
     "SENTINEL2_BASIN_WINDOW",
     "SENTINEL2_CITY_CENTRE_BOX",

@@ -3,7 +3,7 @@ Script Name: fallback.py
 Purpose: The single switch between a live read and its stored copy, shared by every reader.
 Author(s): Christos Giannaros, One Weather Lab, UoI <chris.giannaros@uoi.gr>
 Last updated: 2026-12-29
-Version: 0.2.0
+Version: 0.3.0
 License: MIT
 """
 
@@ -45,8 +45,8 @@ def _read_with_fallback(
     """
     Read a source live and fall back to its stored copy when the live read fails.
 
-    A read of the stored copy is logged at WARNING level, so the switch shows in a
-    notebook's output without any logging configuration.
+    The source in use is recorded in the attributes of the result, which the notebooks
+    print. The reason for a switch to the stored copy is logged at INFO level.
 
     Parameters
     ----------
@@ -71,8 +71,8 @@ def _read_with_fallback(
         try:
             data = read_live()
         # A live read can fail in the network, the HTTP layer, the store or the response
-        # format. Each of them sends the reader to the stored copy. The warning names the kind of
-        # error, and the full text, often many lines long, is logged at DEBUG level.
+        # format. Each of them sends the reader to the stored copy. The INFO message names the
+        # kind of error, and the full text, often many lines long, is logged at DEBUG level.
         except Exception as error:  # noqa: BLE001
             reason = f"failed ({type(error).__name__})"
             LOG.debug("[DEBUG] Live read of %s: %s", source_name, error)
@@ -84,7 +84,7 @@ def _read_with_fallback(
                 data.attrs["source"] = SOURCE_LIVE
                 return data
             reason = "returned no data"
-    LOG.warning("[WARN] Live read of %s %s. Source: %s.", source_name, reason, SOURCE_SUBSET)
+    LOG.info("[INFO] Live read of %s %s. Source: %s.", source_name, reason, SOURCE_SUBSET)
     data = read_subset()
     data.attrs["source"] = SOURCE_SUBSET
     return data
