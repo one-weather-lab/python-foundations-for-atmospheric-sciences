@@ -1,0 +1,66 @@
+"""
+Script Name: __init__.py
+Purpose: Package entry point of the course's helper code; exposes the named constants.
+Author(s): Christos Giannaros, One Weather Lab, UoI <chris.giannaros@uoi.gr>
+Last updated: 2026-12-29
+Version: 0.4.1
+License: MIT
+"""
+
+from .configuration import (
+    FCI_ATTRIBUTION,
+    GFS_ATTRIBUTION,
+    GFS_CELL_LAT,
+    GFS_CELL_LON,
+    GREECE_EXTENT,
+    HEAT_EVENT_END,
+    HEAT_EVENT_START,
+    IEM_ATTRIBUTION,
+    IMERG_ATTRIBUTION,
+    IMERG_BOX,
+    IMERG_LICENCE,
+    IOANNINA_LAT,
+    IOANNINA_LON,
+    LGIO_LAT,
+    LGIO_LON,
+    LGIO_STATION_ID,
+    LIVE_READ,
+    RAIN_EVENT_END,
+    RAIN_EVENT_START,
+    SENTINEL2_ATTRIBUTION,
+    SENTINEL2_BASIN_WINDOW,
+    SENTINEL2_CITY_CENTRE_BOX,
+    SENTINEL2_REFLECTANCE_SCALE,
+    STATION_END,
+    STATION_START,
+    TEMPERATURE_RANGE_C,
+)
+
+__all__ = [
+    "FCI_ATTRIBUTION",
+    "GFS_ATTRIBUTION",
+    "GFS_CELL_LAT",
+    "GFS_CELL_LON",
+    "GREECE_EXTENT",
+    "HEAT_EVENT_END",
+    "HEAT_EVENT_START",
+    "IEM_ATTRIBUTION",
+    "IMERG_ATTRIBUTION",
+    "IMERG_BOX",
+    "IMERG_LICENCE",
+    "IOANNINA_LAT",
+    "IOANNINA_LON",
+    "LGIO_LAT",
+    "LGIO_LON",
+    "LGIO_STATION_ID",
+    "LIVE_READ",
+    "RAIN_EVENT_END",
+    "RAIN_EVENT_START",
+    "SENTINEL2_ATTRIBUTION",
+    "SENTINEL2_BASIN_WINDOW",
+    "SENTINEL2_CITY_CENTRE_BOX",
+    "SENTINEL2_REFLECTANCE_SCALE",
+    "STATION_END",
+    "STATION_START",
+    "TEMPERATURE_RANGE_C",
+]
