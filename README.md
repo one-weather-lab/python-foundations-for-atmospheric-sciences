@@ -52,7 +52,7 @@ With an existing Python 3.12 or newer, `pip install -r requirements.txt` in a vi
 
 ## Data
 
-The notebooks read most of their data over the internet. When a source does not answer, they use the copy stored in `data/` and print which of the two was used. To use only the stored copies, set `OWL_LIVE_READ` to `false` before starting JupyterLab (`set OWL_LIVE_READ=false` on Windows, `export OWL_LIVE_READ=false` on macOS and Linux). The coastlines and borders of the maps are downloaded from Natural Earth the first time a map is drawn.
+The notebooks read most of their data over the internet. When a source does not answer, they use the copy stored in `data/` and print which of the two was used. On Binder, some sources can be out of reach, so the stored copies are used more often there. To use only the stored copies, set `OWL_LIVE_READ` to `false` before starting JupyterLab (`set OWL_LIVE_READ=false` on Windows, `export OWL_LIVE_READ=false` on macOS and Linux). The coastlines and borders of the maps are downloaded from Natural Earth the first time a map is drawn.
 
 | Data | Period and area | Credit |
 |---|---|---|
